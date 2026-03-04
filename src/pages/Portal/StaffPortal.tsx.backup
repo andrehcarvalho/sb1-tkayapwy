@@ -1,0 +1,1066 @@
+// src/pages/Portal/StaffPortal.tsx
+import React from 'react'
+import { useParams } from 'react-router-dom'
+import { supabase } from '../../lib/supabase'
+import { Button } from '../../components/ui/Button'
+import { Input } from '../../components/ui/Input'
+import { formatCurrency } from '../../utils/numberUtils'
+import { monthStartEnd } from '../../utils/commissions'
+import { HOURS, getAppointmentsForSlot, getAppointmentPosition } from '../../utils/scheduleGrid'
+
+type Summary = {
+  staff_id: string
+  staff_name: string
+  services_count: number
+  services_total: number
+  commissions_total: number
+  advances_total: number
+  balance: number
+}
+
+type StatementRow = {
+  kind: 'earning' | 'advance'
+  date: string
+  client_name: string | null
+  service_name: string | null
+  total_value: number | null
+  commission_amount: number | null
+  advance_amount: number | null
+}
+
+const toYMD = (d: Date) => {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
+
+const monthToRange = (yyyyMm: string) => {
+  const [y, m] = yyyyMm.split('-').map(Number)
+  const start = new Date(y, m - 1, 1)
+  const end = new Date(y, m, 0)
+  return { startISO: toYMD(start), endISO: toYMD(end) }
+}
+
+export default function StaffPortal() {
+  const { token = '' } = useParams()
+  // valida se o token da URL é um UUID
+  const tokenIsUuid = React.useMemo(
+    () =>
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        String(token)
+      ),
+    [token]
+  )
+  const [pin, setPin] = React.useState('')
+  const [authOk, setAuthOk] = React.useState(false)
+  const [staffName, setStaffName] = React.useState('')
+
+  const [portalInfo, setPortalInfo] = React.useState<{ staffName: string; businessName?: string } | null>(null)
+  const [whoLoading, setWhoLoading] = React.useState(false)
+
+  // aba atual
+  const [tab, setTab] = React.useState<'comissoes' | 'agenda'>('comissoes')
+
+  // filtros
+  const { startISO, endISO } = monthStartEnd()
+  const [month, setMonth] = React.useState(startISO.slice(0, 7))
+  const [dateStart, setDateStart] = React.useState('')
+  const [dateEnd, setDateEnd] = React.useState('')
+
+  const { start, end } = React.useMemo(() => {
+    if (dateStart && dateEnd) return { start: dateStart, end: dateEnd }
+    const r = monthToRange(month)
+    return { start: r.startISO, end: r.endISO }
+  }, [month, dateStart, dateEnd])
+
+  // dados
+  const [loading, setLoading] = React.useState(false)
+  const [error, setError] = React.useState('')
+  const [summary, setSummary] = React.useState<Summary | null>(null)
+  const [statement, setStatement] = React.useState<StatementRow[]>([])
+
+  React.useEffect(() => {
+    // precisa do tokenIsUuid já calculado
+    if (!tokenIsUuid) {
+      setPortalInfo(null)
+      return
+    }
+    let cancelled = false
+    ;(async () => {
+      try {
+        setWhoLoading(true)
+        const { data, error } = await supabase.rpc('staff_portal_token_info', { p_token: token })
+        if (error) throw error
+        const row = Array.isArray(data) ? data[0] : data
+        if (!cancelled) {
+          setPortalInfo(row ? { staffName: row.staff_name, businessName: row.business_name || undefined } : null)
+        }
+      } catch {
+        if (!cancelled) setPortalInfo(null)
+      } finally {
+        if (!cancelled) setWhoLoading(false)
+      }
+    })()
+    return () => { cancelled = true }
+  }, [token, tokenIsUuid])
+
+  const validate = async () => {
+    try {
+      setError('')
+      const { data, error } = await supabase.rpc('staff_portal_validate', {
+        p_token: token,
+        p_pin: pin
+      })
+      if (error) throw error
+      const row = Array.isArray(data) ? data[0] : data
+      if (!row?.ok) {
+        setAuthOk(false)
+        setStaffName('')
+        setSummary(null)
+        setStatement([])
+        setError('PIN inválido')
+        return
+      }
+      setAuthOk(true)
+      setStaffName(row.staff_name || '')
+      setTab('agenda')
+    } catch (e: any) {
+      setError(e.message || 'Falha ao validar PIN')
+    }
+  }
+
+  const load = async () => {
+    if (!authOk) return
+    setLoading(true)
+    setError('')
+    try {
+      const [{ data: sum, error: e1 }, { data: stm, error: e2 }] = await Promise.all([
+        supabase.rpc('staff_portal_commissions_summary', {
+          p_token: token,
+          p_pin: pin,
+          p_start: start,
+          p_end: end
+        }),
+        supabase.rpc('staff_portal_commissions_statement', {
+          p_token: token,
+          p_pin: pin,
+          p_start: start,
+          p_end: end
+        })
+      ])
+      if (e1) throw e1
+      if (e2) throw e2
+      const sRow = Array.isArray(sum) ? sum[0] : sum
+      setSummary(sRow || null)
+      setStatement(Array.isArray(stm) ? stm : [])
+    } catch (e: any) {
+      setError(e.message || 'Erro ao carregar dados')
+      setSummary(null)
+      setStatement([])
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  React.useEffect(() => {
+    if (authOk && tab === 'comissoes') load()
+  }, [authOk, start, end, tab])
+
+  return (
+  <div className={`max-w-5xl mx-auto px-4 py-8 ${open ? 'overflow-hidden' : ''}`}>
+    <h1 className="text-2xl font-bold mb-2">Portal do Profissional</h1>
+    <p className="text-gray-600 mb-6">
+      Acesse suas comissões e agenda através deste portal seguro.
+    </p>
+
+    {!authOk ? (
+      <div className="bg-white border-2 border-gray-200 rounded-2xl shadow-xl p-8 max-w-md mx-auto">
+        {/* Cabeçalho dinâmico */}
+        <div className="mb-6 text-center">
+          <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg className="w-8 h-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">
+            {whoLoading
+              ? 'Carregando...'
+              : portalInfo?.staffName
+                ? `Portal de ${portalInfo.staffName}`
+                : 'Portal do Profissional'}
+          </h1>
+          <p className="text-gray-600 text-sm">
+            {portalInfo?.businessName
+              ? portalInfo.businessName
+              : 'Acesse suas comissões e agenda através deste portal seguro.'}
+          </p>
+          {!whoLoading && tokenIsUuid && !portalInfo && (
+            <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-sm text-red-700 font-medium">Link inválido ou desativado.</p>
+            </div>
+          )}
+          {!tokenIsUuid && (
+            <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-sm text-red-700 font-medium">Token da URL inválido.</p>
+            </div>
+          )}
+        </div>
+
+        {/* Campo PIN */}
+        <div className="mb-6">
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            PIN de Acesso <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="password"
+            value={pin}
+            onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            placeholder="Digite seu PIN de 6 dígitos"
+            maxLength={6}
+            className="block w-full px-4 py-3 border border-gray-300 rounded-lg text-center text-lg font-mono tracking-widest focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+          />
+          <p className="mt-2 text-xs text-gray-500 text-center">Digite o PIN de 6 dígitos fornecido pelo estabelecimento</p>
+        </div>
+
+        {error && (
+          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3">
+            <svg className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+            </svg>
+            <p className="text-sm text-red-700 font-medium">{error}</p>
+          </div>
+        )}
+
+        <Button
+          onClick={validate}
+          disabled={pin.length !== 6 || !tokenIsUuid || whoLoading || !portalInfo}
+          className="w-full py-3 text-base font-semibold"
+        >
+          {whoLoading ? 'Verificando...' : 'Entrar no Portal'}
+        </Button>
+      </div>
+    ) : (
+      <>
+        {/* Abas */}
+        <div className="border-b border-gray-200 mb-6">
+          <div className="flex gap-1">
+            <button
+              className={`px-6 py-3 text-sm font-semibold rounded-t-lg transition-all ${
+                tab === 'comissoes'
+                  ? 'bg-white text-blue-600 border-x border-t border-gray-200 -mb-[1px]'
+                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+              }`}
+              onClick={() => setTab('comissoes')}
+            >
+              <div className="flex items-center gap-2">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Comissões</span>
+              </div>
+            </button>
+            <button
+              className={`px-6 py-3 text-sm font-semibold rounded-t-lg transition-all ${
+                tab === 'agenda'
+                  ? 'bg-white text-blue-600 border-x border-t border-gray-200 -mb-[1px]'
+                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+              }`}
+              onClick={() => setTab('agenda')}
+            >
+              <div className="flex items-center gap-2">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>Agenda</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        {/* Conteúdo das abas */}
+        {tab === 'comissoes' ? (
+          <>
+            {/* Filtros e período */}
+            <div className="bg-white border-2 border-gray-200 rounded-2xl p-6 mb-6 shadow-sm">
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Profissional</div>
+                    <div className="text-xl font-bold text-gray-900">{staffName || '—'}</div>
+                  </div>
+                  <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                    <svg className="w-6 h-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div className="border-t border-gray-200 pt-4">
+                  <div className="flex flex-wrap items-end gap-3">
+                    <div className="flex-1 min-w-[200px]">
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Mês</label>
+                      <input
+                        type="month"
+                        value={month}
+                        onChange={(e) => {
+                          setMonth(e.target.value)
+                          setDateStart('')
+                          setDateEnd('')
+                        }}
+                        className="block w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-colors"
+                      />
+                    </div>
+
+                    <div className="flex-1 min-w-[150px]">
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">De</label>
+                      <input
+                        type="date"
+                        value={dateStart}
+                        onChange={(e) => setDateStart(e.target.value)}
+                        className="block w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-colors"
+                      />
+                    </div>
+
+                    <div className="flex-1 min-w-[150px]">
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Até</label>
+                      <input
+                        type="date"
+                        value={dateEnd}
+                        onChange={(e) => setDateEnd(e.target.value)}
+                        className="block w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-colors"
+                      />
+                    </div>
+
+                    <div>
+                      <Button onClick={load} disabled={loading} className="whitespace-nowrap">
+                        {loading ? 'Carregando...' : 'Aplicar Filtros'}
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 px-3 py-2 bg-blue-50 rounded-lg">
+                    <p className="text-xs text-blue-700">
+                      <span className="font-semibold">Período ativo:</span> {start} a {end}
+                      {dateStart && dateEnd && <span className="ml-2 font-medium">(Período personalizado)</span>}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {error && (
+              <div className="mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded p-2">
+                {error}
+              </div>
+            )}
+
+            {/* Resumo */}
+            <div className="bg-white border-2 border-gray-200 rounded-2xl mb-6 shadow-sm overflow-hidden">
+              <div className="px-6 py-4 bg-gradient-to-r from-blue-50 to-white border-b border-gray-200">
+                <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                  <svg className="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  </svg>
+                  Resumo do período
+                </h3>
+              </div>
+              {loading ? (
+                <div className="p-8 flex items-center justify-center">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                  <span className="ml-3 text-gray-600 font-medium">Carregando dados...</span>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="min-w-full text-sm">
+                    <thead>
+                      <tr className="text-left bg-gray-50">
+                        <th className="px-6 py-3 font-semibold text-gray-700">Serviços</th>
+                        <th className="px-6 py-3 font-semibold text-gray-700">Valor serviços</th>
+                        <th className="px-6 py-3 font-semibold text-gray-700">Comissões</th>
+                        <th className="px-6 py-3 font-semibold text-gray-700">Pagamentos (vales)</th>
+                        <th className="px-6 py-3 font-semibold text-gray-700">Saldo</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {!summary ? (
+                        <tr>
+                          <td className="px-6 py-12 text-center text-gray-500" colSpan={5}>
+                            <div className="flex flex-col items-center gap-2">
+                              <svg className="w-12 h-12 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                              </svg>
+                              <p className="font-medium">Sem dados para o período selecionado</p>
+                            </div>
+                          </td>
+                        </tr>
+                      ) : (
+                        <tr className="border-t border-gray-100 hover:bg-gray-50 transition-colors">
+                          <td className="px-6 py-4 font-semibold text-gray-900">{summary.services_count}</td>
+                          <td className="px-6 py-4 font-medium text-gray-700">{formatCurrency(summary.services_total || 0)}</td>
+                          <td className="px-6 py-4 font-medium text-green-600">{formatCurrency(summary.commissions_total || 0)}</td>
+                          <td className="px-6 py-4 font-medium text-orange-600">{formatCurrency(summary.advances_total || 0)}</td>
+                          <td className="px-6 py-4">
+                            <span
+                              className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-bold ${
+                                Number(summary.balance || 0) < 0
+                                  ? 'bg-red-100 text-red-700'
+                                  : 'bg-green-100 text-green-700'
+                              }`}
+                            >
+                              {formatCurrency(summary.balance || 0)}
+                            </span>
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            {/* Extrato */}
+            <div className="bg-white border-2 border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+              <div className="px-6 py-4 bg-gradient-to-r from-blue-50 to-white border-b border-gray-200">
+                <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                  <svg className="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                  </svg>
+                  Extrato do período
+                </h3>
+              </div>
+              {loading ? (
+                <div className="p-8 flex items-center justify-center">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                  <span className="ml-3 text-gray-600 font-medium">Carregando dados...</span>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="min-w-full text-sm">
+                    <thead>
+                      <tr className="text-left bg-gray-50">
+                        <th className="px-6 py-3 font-semibold text-gray-700">Data</th>
+                        <th className="px-6 py-3 font-semibold text-gray-700">Descrição</th>
+                        <th className="px-6 py-3 font-semibold text-gray-700">Valor serviço</th>
+                        <th className="px-6 py-3 font-semibold text-gray-700">Comissão (entrada)</th>
+                        <th className="px-6 py-3 font-semibold text-gray-700">Pagamento (saída)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {statement.length === 0 ? (
+                        <tr>
+                          <td className="px-6 py-12 text-center text-gray-500" colSpan={5}>
+                            <div className="flex flex-col items-center gap-2">
+                              <svg className="w-12 h-12 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                              </svg>
+                              <p className="font-medium">Nenhum lançamento no período</p>
+                            </div>
+                          </td>
+                        </tr>
+                      ) : (
+                        statement.map((r, i) => {
+                          const isEarning = r.kind === 'earning'
+                          return (
+                            <tr key={i} className="border-t border-gray-100 hover:bg-gray-50 transition-colors">
+                              <td className="px-6 py-3 font-medium text-gray-900">{r.date}</td>
+                              <td className="px-6 py-3">
+                                {isEarning ? (
+                                  <div className="flex flex-col">
+                                    {r.client_name && <span className="font-semibold text-gray-900">{r.client_name}</span>}
+                                    {r.service_name && <span className="text-gray-600 text-xs mt-0.5">{r.service_name}</span>}
+                                  </div>
+                                ) : (
+                                  <span className="text-gray-700 font-medium">{r.service_name || 'Pagamento'}</span>
+                                )}
+                              </td>
+                              <td className="px-6 py-3 font-medium text-gray-700">
+                                {isEarning ? formatCurrency(r.total_value || 0) : <span className="text-gray-400">—</span>}
+                              </td>
+                              <td className="px-6 py-3">
+                                {isEarning ? (
+                                  <span className="inline-flex items-center px-2 py-1 rounded-md bg-green-50 text-green-700 text-xs font-semibold">
+                                    + {formatCurrency(r.commission_amount || 0)}
+                                  </span>
+                                ) : <span className="text-gray-400">—</span>}
+                              </td>
+                              <td className="px-6 py-3">
+                                {!isEarning ? (
+                                  <span className="inline-flex items-center px-2 py-1 rounded-md bg-orange-50 text-orange-700 text-xs font-semibold">
+                                    - {formatCurrency(r.advance_amount || 0)}
+                                  </span>
+                                ) : <span className="text-gray-400">—</span>}
+                              </td>
+                            </tr>
+                          )
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </>
+        ) : (
+          // Aba Agenda (validação via TOKEN+PIN feita na RPC)
+          <AgendaPortalDayView
+            token={token as string}
+            pin={pin}
+            staffName={staffName}
+          />
+        )}
+      </>
+    )}
+  </div>
+)
+}
+
+// --- AGENDA DO PORTAL (visual diário, 1 profissional) ---
+type PortalAppointment = {
+  id: string
+  date: string
+  start_time: string
+  end_time: string
+  client_name: string | null
+  professional_name: string | null
+  status: string
+  requires_confirmation: boolean
+  service_names: string | null
+}
+
+type Service = {
+  id: string
+  name: string
+  category: string
+  duration_minutes: number
+  price: number
+}
+
+type FormState = {
+  date: string
+  start: string   // HH:MM
+  duration: string // minutos
+  client: string
+  service: string
+  status?: string // só no editar
+}
+
+const toLocalYMD = (d: Date) => {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
+
+const AgendaPortalDayView: React.FC<{
+  token: string
+  pin: string
+  staffName: string
+}> = ({ token, pin, staffName }) => {
+  const [selectedDate, setSelectedDate] = React.useState<Date>(() => new Date())
+
+  const [rows, setRows] = React.useState<PortalAppointment[]>([])
+  const [services, setServices] = React.useState<Service[]>([])
+  const [loadingServices, setLoadingServices] = React.useState(false)
+  const [loading, setLoading] = React.useState(false)
+  const [error, setError] = React.useState('')
+
+  // modal
+  const [open, setOpen] = React.useState(false)
+
+  React.useEffect(() => {
+    if (open) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = 'unset'
+    }
+    return () => {
+      document.body.style.overflow = 'unset'
+    }
+  }, [open])
+  const [editingId, setEditingId] = React.useState<string | null>(null)
+  const [form, setForm] = React.useState<FormState>({
+    date: toLocalYMD(new Date()),
+    start: '',
+    duration: '60',
+    client: '',
+    service: ''
+  })
+  const resetForm = () =>
+    setForm({ date: toLocalYMD(selectedDate), start: '', duration: '60', client: '', service: '' })
+
+  // Fetch available services
+  const loadServices = async () => {
+    setLoadingServices(true)
+    try {
+      const { data, error } = await supabase.rpc('staff_portal_services_list', {
+        p_token: token,
+        p_pin: pin
+      })
+      if (error) throw error
+      setServices(Array.isArray(data) ? data : [])
+    } catch (e: any) {
+      console.error('Erro ao carregar serviços:', e)
+      setServices([])
+    } finally {
+      setLoadingServices(false)
+    }
+  }
+
+  const load = async () => {
+    setLoading(true)
+    setError('')
+    try {
+      const day = toLocalYMD(selectedDate)
+      const { data, error } = await supabase.rpc('staff_portal_appointments_list', {
+        p_token: token,
+        p_pin: pin,
+        p_start: day,
+        p_end: day
+      })
+      if (error) throw error
+      setRows(Array.isArray(data) ? data : [])
+    } catch (e: any) {
+      setError(e.message || 'Erro ao carregar agenda')
+      setRows([])
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  React.useEffect(() => {
+    if (token && pin) {
+      load()
+      loadServices()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, pin, selectedDate])
+
+  const goTo = (deltaDays: number) => {
+    const d = new Date(selectedDate)
+    d.setDate(d.getDate() + deltaDays)
+    setSelectedDate(d)
+  }
+
+  const openNew = (time?: string) => {
+    setEditingId(null)
+    setForm({
+      date: toLocalYMD(selectedDate),
+      start: time || '',
+      duration: '60',
+      client: '',
+      service: ''
+    })
+    setOpen(true)
+  }
+
+  const openEdit = (r: PortalAppointment) => {
+    setEditingId(r.id)
+    const durationGuess = (() => {
+      try {
+        const [sh, sm] = String(r.start_time).split(':').map(Number)
+        const [eh, em] = String(r.end_time).split(':').map(Number)
+        const mins = (eh * 60 + em) - (sh * 60 + sm)
+        return String(mins > 0 ? mins : 60)
+      } catch { return '60' }
+    })()
+    setForm({
+      date: r.date,
+      start: String(r.start_time).slice(0, 5),
+      duration: durationGuess,
+      client: r.client_name || '',
+      service: r.service_names || '',
+      status: r.status
+    })
+    setOpen(true)
+  }
+
+  const handleCancel = async (id: string) => {
+    if (!confirm('Cancelar este agendamento?')) return
+    setLoading(true)
+    setError('')
+    try {
+      // para status, RPC pede todos os campos: passamos os atuais da linha
+      const row = rows.find(rr => rr.id === id)
+      if (!row) throw new Error('Agendamento não encontrado')
+      const { error } = await supabase.rpc('staff_portal_appointment_update', {
+        p_token: token,
+        p_pin: pin,
+        p_id: id,
+        p_date: row.date,
+        p_start: row.start_time,
+        p_duration_minutes: 1, // ignorado quando só muda status
+        p_client_name: row.client_name || '',
+        p_service_name: row.service_names || 'Serviço',
+        p_status: 'cancelado'
+      })
+      if (error) throw error
+      await load()
+    } catch (e: any) {
+      alert(e.message || 'Falha ao cancelar')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const d = form.date?.trim()
+    const t = form.start?.trim()
+    const mins = parseInt(form.duration || '0', 10)
+    const client = form.client.trim()
+    const service = form.service.trim()
+
+    if (!d || !t || !mins || mins <= 0 || !client) {
+      setError('Preencha data, início, duração (>0) e cliente.')
+      return
+    }
+
+    if (!service) {
+      setError('Selecione um serviço da lista.')
+      return
+    }
+
+    if (services.length === 0) {
+      setError('Não é possível criar agendamento sem serviços cadastrados. Entre em contato com o administrador.')
+      return
+    }
+
+    setLoading(true)
+    setError('')
+    try {
+      if (editingId) {
+        const { error } = await supabase.rpc('staff_portal_appointment_update', {
+          p_token: token,
+          p_pin: pin,
+          p_id: editingId,
+          p_date: d,
+          p_start: t,
+          p_duration_minutes: mins,
+          p_client_name: client,
+          p_service_name: service,
+          p_status: form.status && form.status.length ? form.status : null
+        })
+        if (error) throw error
+      } else {
+        const { error } = await supabase.rpc('staff_portal_appointment_create', {
+          p_token: token,
+          p_pin: pin,
+          p_date: d,
+          p_start: t,
+          p_duration_minutes: mins,
+          p_client_name: client,
+          p_service_name: service
+        })
+        if (error) throw error
+      }
+      setOpen(false)
+      await load()
+    } catch (e: any) {
+      setError(e.message || 'Falha ao salvar agendamento')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // appointments do dia (uma coluna só)
+  const appts = rows
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="bg-white border-2 border-gray-200 rounded-2xl p-6 shadow-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+              <svg className="w-7 h-7 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900">Agenda — {staffName || 'Profissional'}</h2>
+              <p className="mt-1 text-sm text-gray-600">Visualização diária dos seus agendamentos</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
+              <button
+                onClick={() => goTo(-1)}
+                className="px-3 py-2 text-sm font-medium text-gray-700 hover:bg-white hover:shadow-sm rounded-md transition-all"
+              >
+                ← Ontem
+              </button>
+              <button
+                onClick={() => setSelectedDate(new Date())}
+                className="px-4 py-2 text-sm font-semibold text-blue-600 bg-white shadow-sm rounded-md"
+              >
+                Hoje
+              </button>
+              <button
+                onClick={() => goTo(1)}
+                className="px-3 py-2 text-sm font-medium text-gray-700 hover:bg-white hover:shadow-sm rounded-md transition-all"
+              >
+                Amanhã →
+              </button>
+            </div>
+            <input
+              type="date"
+              value={toLocalYMD(selectedDate)}
+              onChange={(e) => setSelectedDate(new Date(e.target.value + 'T00:00:00'))}
+              className="px-3 py-2 border-2 border-gray-300 rounded-lg text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+            />
+            <Button variant="outline" onClick={load} disabled={loading}>
+              {loading ? 'Carregando...' : '↻ Atualizar'}
+            </Button>
+            <Button onClick={() => openNew()}>+ Novo</Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Erros */}
+      {error && (
+        <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg">
+          {error}
+        </div>
+      )}
+
+      {/* Grade por horários (1 coluna) */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        {loading ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <span className="ml-3 text-gray-600">Carregando agenda...</span>
+          </div>
+        ) : (
+          <div className="overflow-x-auto overflow-y-visible">
+            <div className="min-w-[620px]">
+              {/* Cabeçalho: Horário + Profissional */}
+              <div className="grid border-b border-gray-200 bg-gray-50" style={{ gridTemplateColumns: `80px 1fr` }}>
+                <div className="p-3 bg-white border-r border-gray-200 sticky left-0 z-30 flex items-center justify-center shadow-sm">
+                  <span className="text-sm font-medium text-gray-600">Horário</span>
+                </div>
+                <div className="p-3 bg-gray-50 text-center">
+                  <div className="text-sm font-medium text-gray-900">{staffName || 'Profissional'}</div>
+                  <div className="text-xs text-gray-500 mt-1">{appts.length} agendamento{appts.length !== 1 ? 's' : ''}</div>
+                </div>
+              </div>
+
+              {/* Linhas por horário */}
+              {HOURS.map((hour) => (
+                <div key={hour} className="grid border-b border-gray-100 last:border-b-0" style={{ gridTemplateColumns: `80px 1fr` }}>
+                  {/* coluna dos horários */}
+                  <div className="p-3 bg-white border-r border-gray-200 flex items-center justify-center sticky left-0 z-20 shadow-sm">
+                    <span className="text-sm font-medium text-gray-600">{hour}</span>
+                  </div>
+
+                  {/* coluna da profissional (slots clicáveis) */}
+                  <div
+                    className="border-r border-gray-200 min-h-[60px] relative hover:bg-gray-50 cursor-pointer transition-colors"
+                    onClick={() => openNew(hour)}
+                  >
+                    {getAppointmentsForSlot(appts as any, hour).map((apt) => {
+                      const pos = getAppointmentPosition(apt as any, hour)
+                      if (!pos.isStart) return null
+
+                      const isPending = apt.requires_confirmation
+                      const bg = isPending ? '#FFF7ED' : '#DBEAFE' // laranja claro pendente / azul claro normal
+                      const br = isPending ? '#FDBA74' : '#3B82F6'
+
+                      return (
+                        <div
+                          key={apt.id}
+                          className={`absolute inset-x-1 rounded-lg p-2.5 border-l-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer ${isPending ? 'border-2' : 'border'}`}
+                          style={{
+                            backgroundColor: bg,
+                            borderLeftColor: br,
+                            borderColor: isPending ? br : '#E5E7EB',
+                            height: `${pos.height}px`,
+                            top: `${pos.offsetTop + 2}px`,
+                            zIndex: 5
+                          }}
+                          onClick={(e) => { e.stopPropagation(); openEdit(apt) }}
+                        >
+                          <div className="text-sm font-semibold text-gray-900 truncate flex items-center gap-1">
+                            <span className="text-xs text-gray-500">{String(apt.start_time).slice(0,5)}</span>
+                            {isPending && <span className="text-[10px] bg-orange-100 text-orange-700 px-1.5 py-0.5 rounded-full font-medium">Pendente</span>}
+                          </div>
+                          <div className="text-xs font-medium text-gray-700 truncate mt-0.5">{apt.client_name || '—'}</div>
+                          <div className={`text-xs truncate mt-0.5 ${isPending ? 'text-orange-700' : 'text-blue-700'} font-medium`}>
+                            {apt.service_names || 'Serviço'}
+                          </div>
+                          {apt.status === 'cancelado' && (
+                            <div className="mt-1 inline-flex px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-semibold">Cancelado</div>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Modal simples (criar/editar) */}
+      {open && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-[9999] overflow-y-auto p-4 animate-in fade-in duration-200" onClick={(e) => { if (e.target === e.currentTarget && !loading) setOpen(false) }}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 my-8 animate-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-200">
+              <h3 className="text-xl font-bold text-gray-900">
+                {editingId ? 'Editar agendamento' : 'Novo agendamento'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                disabled={loading}
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50"
+              >
+                <svg className="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <form onSubmit={onSubmit} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">Data <span className="text-red-500">*</span></label>
+                  <input
+                    type="date"
+                    value={form.date}
+                    onChange={(e) => setForm(f => ({ ...f, date: e.target.value }))}
+                    className="block w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">Início <span className="text-red-500">*</span></label>
+                  <input
+                    type="time"
+                    value={form.start}
+                    onChange={(e) => setForm(f => ({ ...f, start: e.target.value }))}
+                    className="block w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">Duração (min) <span className="text-red-500">*</span></label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={form.duration}
+                    onChange={(e) => setForm(f => ({ ...f, duration: e.target.value }))}
+                    className="block w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                    required
+                  />
+                </div>
+                {editingId && (
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Status</label>
+                    <select
+                      value={form.status || ''}
+                      onChange={(e) => setForm(f => ({ ...f, status: e.target.value }))}
+                      className="block w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                    >
+                      <option value="">(manter)</option>
+                      <option value="pendente">Pendente</option>
+                      <option value="finalizado">Finalizado</option>
+                      <option value="cancelado">Cancelado</option>
+                    </select>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Cliente <span className="text-red-500">*</span></label>
+                <input
+                  type="text"
+                  value={form.client}
+                  onChange={(e) => setForm(f => ({ ...f, client: e.target.value }))}
+                  className="block w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                  placeholder="Nome do cliente"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Serviço <span className="text-red-500">*</span></label>
+                {loadingServices ? (
+                  <div className="flex items-center justify-center py-3 bg-gray-50 rounded-lg border border-gray-200">
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
+                    <span className="ml-2 text-sm text-gray-600">Carregando serviços...</span>
+                  </div>
+                ) : services.length === 0 ? (
+                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                    <p className="text-sm text-yellow-800 font-medium mb-2">Nenhum serviço disponível</p>
+                    <p className="text-xs text-yellow-700">
+                      O administrador ainda não cadastrou serviços. Entre em contato para solicitar o cadastro de serviços antes de criar agendamentos.
+                    </p>
+                  </div>
+                ) : (
+                  <select
+                    value={form.service}
+                    onChange={(e) => {
+                      const selectedService = services.find(s => s.name === e.target.value)
+                      setForm(f => ({
+                        ...f,
+                        service: e.target.value,
+                        duration: selectedService ? String(selectedService.duration_minutes) : f.duration
+                      }))
+                    }}
+                    className="block w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                    required
+                  >
+                    <option value="">Selecione um serviço</option>
+                    {services.map((service) => (
+                      <option key={service.id} value={service.name}>
+                        {service.name} ({service.category}) - {service.duration_minutes}min
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+
+              {error && (
+                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm flex items-center gap-2">
+                  <svg className="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                  </svg>
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <div className="flex justify-between items-center pt-4 border-t border-gray-200">
+                {editingId ? (
+                  <button
+                    type="button"
+                    onClick={() => editingId && handleCancel(editingId)}
+                    className="text-red-600 hover:text-red-700 text-sm font-medium transition-colors"
+                  >
+                    Cancelar agendamento
+                  </button>
+                ) : <span />}
+
+                <div className="flex gap-3">
+                  <Button variant="outline" type="button" onClick={() => setOpen(false)} disabled={loading}>
+                    Fechar
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={loading || services.length === 0}
+                    title={services.length === 0 ? 'Não é possível criar agendamento sem serviços cadastrados' : undefined}
+                  >
+                    {loading ? 'Salvando...' : editingId ? 'Salvar' : 'Criar'}
+                  </Button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

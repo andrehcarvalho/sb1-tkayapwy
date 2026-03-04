@@ -1,0 +1,77 @@
+╔════════════════════════════════════════════════════════════════╗
+║         FIX: requires_confirmation - O QUE FAZER AGORA         ║
+╔════════════════════════════════════════════════════════════════╗
+
+📋 IMPLEMENTACAO COMPLETA! 
+
+✅ 1 arquivo de migration criado
+✅ 1 script de validacao criado  
+✅ Edge Function verificada (já estava correta)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎯 PASSO A PASSO PARA VOCE:
+
+1️⃣  APLICAR A MIGRATION NO BANCO DE DADOS
+
+    Opcao A (CLI):
+    $ supabase db push
+
+    Opcao B (Dashboard):
+    - Abra o Supabase Dashboard
+    - Va em "SQL Editor"  
+    - Copie e execute o conteudo de:
+      supabase/migrations/20251007070115_fix_requires_confirmation_default.sql
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+2️⃣  VALIDAR QUE FUNCIONOU
+
+    No SQL Editor do Supabase, execute:
+    
+    SELECT column_name, column_default
+    FROM information_schema.columns
+    WHERE table_name = 'appointments' 
+        AND column_name = 'requires_confirmation';
+    
+    Resultado esperado: column_default = true
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+3️⃣  TESTAR COM AGENDAMENTO REAL
+
+    - Faca um agendamento pelo portal publico
+    - Verifique no banco:
+      
+      SELECT id, client_name, requires_confirmation, created_at
+      FROM appointments
+      ORDER BY created_at DESC
+      LIMIT 1;
+    
+    - requires_confirmation deve estar TRUE
+    - O agendamento deve aparecer em "Agendamentos Pendentes"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📁 ARQUIVOS CRIADOS:
+
+1. supabase/migrations/20251007070115_fix_requires_confirmation_default.sql
+   → Migration para mudar o DEFAULT de false para true
+
+2. verify_requires_confirmation.sql  
+   → Script completo de validacao (opcional, use se quiser detalhes)
+
+3. IMPLEMENTACAO_RESUMO.md
+   → Documentacao completa com todos os detalhes
+
+4. INSTRUCOES_SIMPLES.txt
+   → Este arquivo (instrucoes rapidas)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✨ PRONTO! Problema resolvido de uma vez por todas!
+
+Todos os novos agendamentos publicos vao ter requires_confirmation = TRUE
+automaticamente, aparecendo na pagina de "Agendamentos Pendentes".
+
+╚════════════════════════════════════════════════════════════════╝

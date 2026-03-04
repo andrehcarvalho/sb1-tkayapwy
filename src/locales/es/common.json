@@ -1,0 +1,629 @@
+{
+  "nav": {
+    "dashboard": "Inicio",
+    "agenda": "Agenda",
+    "clients": "Clientes",
+    "team": "Equipo",
+    "products": "Productos",
+    "services": "Servicios",
+    "sales": "Ventas",
+    "finance": "Financiero",
+    "fixedCosts": "Costos Fijos",
+    "reports": "Informes",
+    "settings": "Configuración",
+    "profile": "Perfil",
+    "general": "General",
+    "onboarding": "Primeros Pasos"
+  },
+  "actions": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "add": "Agregar",
+    "create": "Crear",
+    "update": "Actualizar",
+    "confirm": "Confirmar",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "activate": "Activar",
+    "deactivate": "Desactivar",
+    "back": "Volver",
+    "next": "Siguiente",
+    "close": "Cerrar",
+    "copy": "Copiar",
+    "export": "Exportar",
+    "search": "Buscar",
+    "filter": "Filtrar",
+    "loading": "Cargando",
+    "saving": "Guardando",
+    "creating": "Creando",
+    "updating": "Actualizando",
+    "deleting": "Eliminando"
+  },
+  "forms": {
+    "email": "Email",
+    "password": "Contraseña",
+    "confirmPassword": "Confirmar Contraseña",
+    "name": "Nombre",
+    "phone": "Teléfono",
+    "businessName": "Nombre del Negocio",
+    "country": "País",
+    "language": "Idioma",
+    "dueDate": "Fecha de Vencimiento",
+    "required": "Obligatorio",
+    "optional": "Opcional",
+    "placeholder": {
+      "email": "tu@email.com",
+      "password": "••••••••",
+      "name": "Ingresa el nombre completo",
+      "phone": "Tu número de WhatsApp",
+      "businessName": "Ingresa el nombre de tu negocio"
+    },
+    "phoneHelp": "Lo usaremos para enviar actualizaciones importantes sobre tu negocio"
+  },
+  "auth": {
+    "login": {
+      "title": "Inicia sesión en tu cuenta",
+      "subtitle": "Gestiona tu negocio de belleza con eficiencia",
+      "button": "Iniciar Sesión",
+      "noAccount": "¿No tienes una cuenta?",
+      "createAccount": "Crear cuenta gratis"
+    },
+    "signup": {
+      "title": "Comienza gratis ahora",
+      "subtitle": "7 días sin compromiso",
+      "tagline": "Transforma la gestión de tu negocio en minutos",
+      "button": "Crear Cuenta Gratuitamente",
+      "hasAccount": "¿Ya tienes cuenta?",
+      "signIn": "Iniciar Sesión",
+      "acceptTerms": "Acepto los",
+      "termsOfUse": "términos de uso",
+      "privacyPolicy": "política de privacidad",
+      "benefits": {
+        "noCard": "No se requiere tarjeta de crédito",
+        "cancelAnytime": "Cancela en cualquier momento",
+        "fullSupport": "Soporte completo incluido"
+      }
+    },
+    "errors": {
+      "invalidCredentials": "Email o contraseña incorrectos",
+      "invalidCredentialsHelp": "Verifica que tu email y contraseña sean correctos. Si olvidaste tu contraseña, usa el enlace 'Olvidé mi contraseña' abajo.",
+      "emailRequired": "El email es obligatorio",
+      "passwordRequired": "La contraseña es obligatoria",
+      "userNotFound": "Usuario no encontrado",
+      "userNotFoundHelp": "Este email no está registrado. Verifica el email o crea una nueva cuenta.",
+      "invalidEmail": "El email debe tener un formato válido",
+      "emailNotConfirmed": "Email no confirmado. Revisa tu bandeja de entrada.",
+      "tooManyRequests": "Demasiados intentos de inicio de sesión. Inténtalo de nuevo en unos minutos.",
+      "loginFailed": "Error al iniciar sesión. Inténtalo de nuevo.",
+      "passwordTooShort": "La contraseña debe tener al menos 6 caracteres",
+      "passwordsDontMatch": "Las contraseñas no coinciden",
+      "termsRequired": "Debes aceptar los términos de uso",
+      "countryRequired": "El país es requerido",
+      "languageRequired": "El idioma es requerido",
+      "phoneRequired": "El teléfono es obligatorio",
+      "phoneInvalid": "El teléfono debe tener al menos 10 dígitos"
+    }
+  },
+  "errors": {
+    "phoneRequired": "El teléfono es obligatorio",
+    "phoneInvalid": "El teléfono debe tener al menos 10 dígitos"
+  },
+  "languages": {
+    "pt": "Português",
+    "en": "English",
+    "es": "Español"
+  },
+  "countries": {
+    "BR": "Brasil",
+    "IE": "Irlanda",
+    "US": "Estados Unidos",
+    "GB": "Reino Unido",
+    "DE": "Alemania",
+    "FR": "Francia",
+    "ES": "España",
+    "IT": "Italia",
+    "PT": "Portugal",
+    "AR": "Argentina",
+    "MX": "México",
+    "CO": "Colombia",
+    "CL": "Chile",
+    "PE": "Perú",
+    "OTHER": "Otro"
+  },
+  "dashboard": {
+    "greeting": {
+      "morning": "Buenos días",
+      "afternoon": "Buenas tardes",
+      "evening": "Buenas noches"
+    },
+    "summary": "Aquí está el resumen de tu día:",
+    "quickActions": "Acciones Rápidas",
+    "suggestions": "Sugerencias para ti",
+    "upcomingAppointments": "Próximas Citas",
+    "recentActivity": "Actividad Reciente",
+    "stats": {
+      "todayAppointments": "Citas de Hoy",
+      "activeClients": "Clientes Activos",
+      "monthlyRevenue": "Ingresos Mensuales",
+      "growth": "Crecimiento"
+    }
+  },
+  "finance": {
+    "title": "Financiero",
+    "receivables": "Cuentas por Cobrar",
+    "payables": "Cuentas por Pagar",
+    "fixedCosts": "Costos Fijos"
+  },
+  "payables": {
+    "title": "Cuentas por Pagar",
+    "subtitle": "Gestiona tus compras y proveedores",
+    "filters": {
+      "status": "Estado",
+      "dueDateRange": "Período de Vencimiento",
+      "overdue": "Atrasados",
+      "today": "Vence Hoy",
+      "next7Days": "Próx. 7 Días",
+      "thisMonth": "Este Mes",
+      "noDueDate": "Sin Vencimiento",
+      "all": "Todos",
+      "pending": "Pendiente",
+      "paid": "Pagado"
+    },
+    "table": {
+      "purchaseDate": "Fecha de Compra",
+      "product": "Producto",
+      "supplier": "Proveedor",
+      "quantity": "Cant",
+      "unitCost": "Costo Unit.",
+      "total": "Total",
+      "dueDate": "Vencimiento",
+      "status": "Estado",
+      "paymentDate": "Fecha de Pago",
+      "actions": "Acciones"
+    },
+    "actions": {
+      "markAsPaid": "Marcar como Pagado",
+      "rescheduleDueDate": "Reprogramar Vencimiento",
+      "revertToPending": "Revertir a Pendiente",
+      "save": "Guardar",
+      "cancel": "Cancelar"
+    },
+    "summary": {
+      "pending": "Pendientes",
+      "overdue": "Atrasados",
+      "paid": "Pagados"
+    },
+    "status": {
+      "overdue": "Atrasado",
+      "dueToday": "Vence Hoy",
+      "noDueDate": "Sin Vencimiento",
+      "future": "Futuro"
+    },
+    "empty": {
+      "title": "No se encontraron compras",
+      "subtitle": "No hay compras registradas para los filtros seleccionados."
+    }
+  },
+  "agenda": {
+    "title": "Agenda",
+    "subtitle": "Gestiona las citas de tu salón",
+    "tabs": {
+      "day": "Día",
+      "week": "Semana",
+      "awaitingApproval": "Esperando Aprobación",
+      "todayPending": "Pendientes de Hoy",
+      "pendingPast": "Pendientes Pasados",
+      "online": "Reserva Online",
+      "more": "Más",
+      "configure": "Configurar"
+    },
+    "newAppointment": "Nueva Cita",
+    "noAppointments": "No se encontraron citas",
+    "pendingApproval": "Esperando aprobación",
+    "ticket": "Ticket"
+  },
+  "clients": {
+    "title": "Clientes",
+    "subtitle": "Gestiona tu base de clientes e historial de servicios",
+    "newClient": "Nuevo Cliente",
+    "noClients": "No hay clientes registrados",
+    "searchPlaceholder": "Buscar por nombre, teléfono o email...",
+    "pendingValues": "Valores Pendientes",
+    "appointmentHistory": "Historial de Citas"
+  },
+  "team": {
+    "title": "Equipo",
+    "subtitle": "Gestiona profesionales y empleados",
+    "addProfessional": "Agregar Profesional",
+    "noProfessionals": "No hay profesionales registrados",
+    "professional": "Profesional",
+    "contact": "Contacto",
+    "role": "Función",
+    "commission": "Comisión",
+    "status": "Estado",
+    "active": "Activo",
+    "inactive": "Inactivo"
+  },
+  "products": {
+    "title": "Productos",
+    "subtitle": "Gestiona el inventario de productos de tu salón",
+    "newProduct": "Nuevo Producto",
+    "registerPurchase": "Registrar Compra",
+    "noProducts": "No hay productos registrados",
+    "product": "Producto",
+    "unit": "Unidad",
+    "price": "Precio",
+    "stock": "Stock",
+    "lowStock": "Stock bajo",
+    "mediumStock": "Stock medio",
+    "goodStock": "Buen stock",
+    "internal": "Uso interno",
+    "resale": "Reventa",
+    "internalProducts": "Productos Internos",
+    "resaleProducts": "Productos para Reventa",
+    "per": "por",
+    "unitCostPer": "Costo unitario por {{unit}}",
+    "searchPlaceholder": "Buscar productos...",
+    "internalProductSaleBlocked": "Este producto es de uso interno y no se puede vender en la caja."
+  },
+  "services": {
+    "title": "Servicios",
+    "subtitle": "Gestiona los servicios ofrecidos por tu salón",
+    "newService": "Nuevo Servicio",
+    "categories": "Categorías",
+    "noServices": "No hay servicios registrados",
+    "duration": "Duración",
+    "variablePrice": "Variable",
+    "fixedPrice": "Fijo",
+    "cannotDeleteService": "No se puede eliminar este servicio",
+    "serviceInUse": "El servicio \"{{serviceName}}\" está siendo usado en citas activas y no se puede eliminar.",
+    "appointmentCount": "Este servicio está vinculado a {{count}} cita(s).",
+    "removeServiceFromAppointments": "Para eliminar este servicio, primero debes quitarlo de las citas o editarlas.",
+    "affectedAppointments": "Citas Afectadas",
+    "whatToDo": "¿Qué hacer?",
+    "goToAgenda": "Ve a la sección Agenda",
+    "editOrRemoveAppointments": "Edita o elimina estas citas, reemplazando o quitando este servicio",
+    "tryDeleteAgain": "Luego intenta eliminar el servicio nuevamente"
+  },
+  "cashier": {
+    "title": "Cuentas por Cobrar",
+    "subtitle": "Resumen diario de facturación de tu negocio",
+    "newSale": "Nueva Venta",
+    "openSales": "Ventas Abiertas",
+    "resume": "Reanudar",
+    "sale": "Venta",
+    "monthlyAppointments": "Citas del Mes",
+    "monthlyRevenue": "Facturación del Mes",
+    "receivedValue": "Valor Recibido",
+    "pendingValue": "Valor Pendiente",
+    "dailySummary": "Resumen Diario",
+    "totalMonth": "Total del Mes"
+  },
+  "sales": {
+    "title": "Ventas",
+    "subtitle": "Gestiona ventas de productos e historial de transacciones",
+    "newSale": "Nueva Venta",
+    "openSales": "Ventas Abiertas",
+    "salesHistory": "Historial de Ventas de Productos",
+    "salesHistorySubtitle": "Ventas finalizadas en el período seleccionado",
+    "noOpenSales": "No hay ventas abiertas",
+    "noOpenSalesDescription": "Crea una nueva venta o reanuda una existente.",
+    "noSalesHistory": "No hay ventas finalizadas",
+    "noSalesHistoryDescription": "No hay ventas de productos finalizadas para {{month}} de {{year}}.",
+    "resume": "Reanudar",
+    "saleDetails": "Detalles de la Venta",
+    "productsSold": "Productos Vendidos",
+    "discount": "Descuento",
+    "subtotal": "Subtotal",
+    "total": "Total",
+    "finish": "Finalizar",
+    "cancelSale": "Cancelar Venta",
+    "empty": "No se agregaron artículos",
+    "quantity": "Cant",
+    "unitPrice": "Precio Unit.",
+    "subtotalShort": "Subtotal",
+    "linkedAppointment": "Cita Vinculada",
+    "openTicket": "Ticket abierto",
+    "openTicketAction": "Abrir Ticket",
+    "resumeTicket": "Reanudar Ticket",
+    "itemsShort": "artículos",
+    "viewTicket": "Ver Ticket",
+    "finishNow": "Finalizar",
+    "confirmFinishTitle": "¿Finalizar ticket?",
+    "confirmFinishMsg": "Esto registrará la venta y reducirá el stock.",
+    "finishSuccess": "¡Venta finalizada con éxito!",
+    "selectedProducts": "Productos Seleccionados",
+    "salesCount": "{{count}} venta",
+    "salesCountPlural": "{{count}} ventas",
+    "products": "Productos",
+    "paymentMethod": "Método de Pago",
+    "viewDetails": "Ver detalles",
+    "close": "Cerrar",
+    "markAsPaid": "Marcar como Pagado"
+  },
+  "fixedCosts": {
+    "title": "Costos Fijos",
+    "subtitle": "Gestiona tus gastos fijos mensuales",
+    "addFixedCost": "Agregar Costo Fijo",
+    "totalCosts": "Total de Costos del Mes",
+    "totalPaid": "Total Pagado",
+    "totalPending": "Total Pendiente"
+  },
+  "reports": {
+    "title": "Informes",
+    "subtitle": "Análisis e informes de tu negocio",
+    "incomeVsExpenses": "Ingresos vs Gastos por Mes",
+    "totalRevenue": "Ingresos Totales",
+    "totalExpenses": "Gastos Totales",
+    "netBalance": "Balance Neto",
+    "profit": "Ganancia",
+    "loss": "Pérdida"
+  },
+  "profile": {
+    "title": "Perfil",
+    "subtitle": "Gestiona tu información personal",
+    "businessInfo": "Información del Negocio",
+    "changePassword": "Cambiar Contraseña",
+    "accountInfo": "Información de la Cuenta",
+    "newPassword": "Nueva Contraseña",
+    "confirmNewPassword": "Confirmar Nueva Contraseña",
+    "updatePassword": "Actualizar Contraseña",
+    "countryRegion": "País/Región",
+    "changeCountry": "Cambiar País",
+    "changeLanguage": "Cambiar Idioma",
+    "currentLanguage": "Idioma Actual",
+    "phone": "Teléfono de Contacto",
+    "phoneRequired": "Agrega tu teléfono",
+    "phoneRequiredMessage": "Completa tu perfil agregando tu teléfono para recibir actualizaciones importantes"
+  },
+  "publicBooking": {
+    "chooseServices": "Elige tus Servicios",
+    "chooseProfessional": "Elige al Profesional",
+    "chooseDate": "Elige la Fecha",
+    "chooseTime": "Elige la Hora",
+    "confirmBooking": "Confirma tu Reserva",
+    "anyProfessional": "Cualquier profesional",
+    "agenda": {
+      "ticket": "Ticket"
+    },
+    "totalDuration": "Duración Total",
+    "totalPrice": "Precio Total",
+    "toConfirm": "Por confirmar",
+    "bookingConfirmed": "¡Reserva Confirmada!",
+    "nextSteps": "Próximos Pasos",
+    "yourData": "Tus Datos",
+    "fullName": "Nombre Completo",
+    "phone": "Teléfono",
+    "bookingSummary": "Resumen de la Reserva"
+  },
+  "common": {
+    "yes": "Sí",
+    "no": "No",
+    "ok": "OK",
+    "error": "Error",
+    "success": "Éxito",
+    "warning": "Advertencia",
+    "info": "Información",
+    "loading": "Cargando...",
+    "noData": "No se encontraron datos",
+    "selectOption": "Selecciona una opción",
+    "date": "Fecha",
+    "time": "Hora",
+    "value": "Valor",
+    "total": "Total",
+    "category": "Categoría",
+    "description": "Descripción",
+    "observations": "Observaciones",
+    "details": "Detalles",
+    "actions": "Acciones",
+    "paid": "Pagado",
+    "pending": "Pendiente",
+    "finalized": "Finalizado",
+    "cancelled": "Cancelado"
+  },
+  "messages": {
+    "saveSuccess": "¡Guardado con éxito!",
+    "updateSuccess": "¡Actualizado con éxito!",
+    "deleteSuccess": "¡Eliminado con éxito!",
+    "createSuccess": "¡Creado con éxito!",
+    "errorOccurred": "Ocurrió un error",
+    "confirmDelete": "¿Estás seguro de que deseas eliminar este elemento?",
+    "actionCannotBeUndone": "Esta acción no se puede deshacer.",
+    "fillRequiredFields": "Por favor completa todos los campos obligatorios",
+    "invalidData": "Datos inválidos proporcionados"
+  },
+  "onboarding": {
+    "title": "Tus Primeros 7 Días",
+    "subtitle": "Guía completa para aprovechar al máximo tu período de prueba gratuito",
+    "footer": "Marca cada ítem a medida que lo completes. ¡Tu progreso se guarda automáticamente!",
+    "sections": {
+      "day1": {
+        "title": "Día 1 - Fundación",
+        "description": "Configura los elementos esenciales de tu negocio"
+      },
+      "day2": {
+        "title": "Día 2 - Equipo y Datos",
+        "description": "Prepara tu equipo y base de clientes"
+      },
+      "day3": {
+        "title": "Día 3 - Agenda y Operaciones",
+        "description": "Domina el control de tu agenda"
+      },
+      "day4": {
+        "title": "Día 4 - Gestión Financiera",
+        "description": "Configura tu flujo financiero básico"
+      },
+      "day5": {
+        "title": "Día 5 - Finanzas Avanzadas",
+        "description": "Explora características financieras avanzadas"
+      },
+      "day6": {
+        "title": "Día 6 - Funciones Premium",
+        "description": "Desbloquea funcionalidad poderosa"
+      },
+      "day7": {
+        "title": "Día 7 - Análisis y Optimización",
+        "description": "Maximiza tus resultados con insights"
+      }
+    },
+    "steps": {
+      "completeProfile": {
+        "title": "Completa tu perfil",
+        "description": "Agrega información de tu negocio, dirección y detalles de contacto",
+        "action": "Ir al Perfil"
+      },
+      "addTeamMember": {
+        "title": "Agrega un miembro del equipo",
+        "description": "Registra al menos un miembro de tu equipo",
+        "action": "Agregar Profesional"
+      },
+      "addServices": {
+        "title": "Registra 5 servicios principales",
+        "description": "Agrega servicios populares como Corte, Peinado, Manicura, Pedicura, etc.",
+        "action": "Agregar Servicios"
+      },
+      "reviewCategories": {
+        "title": "Revisa categorías de servicios",
+        "description": "Entiende cómo las categorías organizan tus servicios. El sistema ya creó 8 categorías predeterminadas para ti. Revísalas y agrega más si es necesario",
+        "action": "Ver Categorías"
+      },
+      "setHours": {
+        "title": "Configura horarios del salón",
+        "description": "Define los horarios de apertura y cierre de tu negocio",
+        "action": "Configurar Horarios"
+      },
+      "addStaffShift": {
+        "title": "Revisa turnos del equipo",
+        "description": "Verifica si algún profesional necesita horario diferenciado. Por defecto, todos heredan el horario del salón",
+        "action": "Revisar Turnos"
+      },
+      "addClients": {
+        "title": "Registra 5 clientes",
+        "description": "Agrega clientes con nombre, teléfono y detalles de contacto",
+        "action": "Agregar Clientes"
+      },
+      "addClientBirthdays": {
+        "title": "Agrega cumpleaños de clientes",
+        "description": "Registra fechas de cumpleaños para enviar felicitaciones automáticas",
+        "action": "Ver Cumpleaños"
+      },
+      "addProducts": {
+        "title": "Registra 3 productos",
+        "description": "Agrega productos para uso interno o reventa",
+        "action": "Agregar Productos"
+      },
+      "registerPurchase": {
+        "title": "Registra una compra de producto",
+        "description": "Agrega una compra para controlar stock y costos",
+        "action": "Registrar Compra"
+      },
+      "createAppointments": {
+        "title": "Crea 3 citas futuras",
+        "description": "Agrega citas de prueba para los próximos días",
+        "action": "Crear Citas"
+      },
+      "viewAgenda": {
+        "title": "Explora vistas de la agenda",
+        "description": "Navega por las vistas de día, semana y citas pendientes",
+        "action": "Ver Agenda"
+      },
+      "blockStaffTime": {
+        "title": "Bloquea tiempo de profesional",
+        "description": "Configura días libres, vacaciones u horarios no disponibles",
+        "action": "Bloquear Horario"
+      },
+      "sendReminder": {
+        "title": "Envía recordatorio de cita",
+        "description": "Prueba el envío de recordatorios a clientes con citas",
+        "action": "Ver Recordatorios"
+      },
+      "createSale": {
+        "title": "Crea una venta de prueba",
+        "description": "Registra una venta con servicios o productos",
+        "action": "Nueva Venta"
+      },
+      "finalizeSaleWithAppointment": {
+        "title": "Finaliza venta vinculada",
+        "description": "Cierra un ticket abierto vinculado a una cita",
+        "action": "Ver Tickets"
+      },
+      "addExpense": {
+        "title": "Agrega un gasto/compra",
+        "description": "Registra gastos con proveedores o compras del negocio",
+        "action": "Agregar Gasto"
+      },
+      "createFixedCosts": {
+        "title": "Registra costos fijos mensuales",
+        "description": "Agrega gastos recurrentes como alquiler, servicios públicos, internet",
+        "action": "Costos Fijos"
+      },
+      "viewFinanceReport": {
+        "title": "Ve el informe Resumen",
+        "description": "Explora las métricas principales y KPIs del negocio",
+        "action": "Ver Informes"
+      },
+      "viewIncomeVsExpenses": {
+        "title": "Ve el informe Financiero",
+        "description": "Analiza ingresos vs gastos mes a mes",
+        "action": "Ver Informes"
+      },
+      "checkMonthlyClients": {
+        "title": "Verifica clientes mensuales",
+        "description": "Ve la lista de clientes con pagos recurrentes o planes mensuales",
+        "action": "Ver Clientes Mensuales"
+      },
+      "viewBirthdays": {
+        "title": "Ve cumpleaños del mes",
+        "description": "Consulta quién cumple años este mes para enviar felicitaciones",
+        "action": "Ver Cumpleaños"
+      },
+      "setupCommissions": {
+        "title": "Configura comisión de profesional",
+        "description": "Define porcentajes de comisión sobre servicios y productos",
+        "action": "Configurar Comisiones"
+      },
+      "generateStaffPortal": {
+        "title": "Genera acceso al Portal de Profesionales",
+        "description": "Crea enlace y PIN para que los profesionales accedan a su información",
+        "action": "Portal de Profesionales"
+      },
+      "testPublicBooking": {
+        "title": "Prueba enlace de reserva pública",
+        "description": "Ve cómo los clientes reservarán online a través del enlace público",
+        "action": "Ver Enlace Público"
+      },
+      "setBusinessGoal": {
+        "title": "Configura meta de negocio",
+        "description": "Define metas de ingresos mensuales para seguir el rendimiento",
+        "action": "Configurar Metas"
+      },
+      "exploreDashboard": {
+        "title": "Explora métricas del Dashboard",
+        "description": "Ve estadísticas, gráficos e indicadores de rendimiento",
+        "action": "Ir al Dashboard"
+      },
+      "viewServiceProfit": {
+        "title": "Ve informe de Lucro por Servicio",
+        "description": "Analiza la rentabilidad de cada servicio ofrecido",
+        "action": "Ver Informes"
+      },
+      "viewHourlyProfitability": {
+        "title": "Ve informe de Rentabilidad por Hora",
+        "description": "Descubre qué horas son más rentables",
+        "action": "Ver Informes"
+      },
+      "analyzeStaffPerformance": {
+        "title": "Analiza rendimiento del personal",
+        "description": "Ve ingresos, comisiones y productividad del equipo",
+        "action": "Ver Informes"
+      },
+      "reviewGoalProgress": {
+        "title": "Revisa progreso de metas",
+        "description": "Sigue si estás alcanzando las metas establecidas",
+        "action": "Ver Dashboard"
+      }
+    }
+  }
+}

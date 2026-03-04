@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/icons/kllino_logo_192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+
+    <!-- Disable pull-to-refresh on mobile -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <!--
+      PWA styles moved to index.css with conditional app-layout class
+      to prevent breaking scroll on public pages while maintaining
+      PWA functionality on authenticated pages
+    -->
+    <title>Kllino</title>
+    <meta name="description" content="Sistema completo de gestão para salões de beleza e profissionais da beleza. Gerencie agendamentos, clientes, estoque e financeiro em uma plataforma integrada." />
+
+    <!-- PWA Manifest - dynamically injected by Netlify Edge Function -->
+    <meta name="theme-color" content="#7c3aed" />
+    
+    <!-- Apple PWA Support -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Kllino" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="format-detection" content="telephone=no" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Kllino" />
+    <meta property="og:description" content="Sistema completo de gestão para salões de beleza e profissionais da beleza. Gerencie agendamentos, clientes, estoque e financeiro em uma plataforma integrada." />
+    <meta property="og:site_name" content="Kllino" />
+    
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Kllino" />
+    <meta name="twitter:description" content="Sistema completo de gestão para salões de beleza e profissionais da beleza. Gerencie agendamentos, clientes, estoque e financeiro em uma plataforma integrada." />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

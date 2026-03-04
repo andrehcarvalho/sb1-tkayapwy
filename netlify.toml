@@ -1,0 +1,44 @@
+[build]
+command = "npx vite build"
+publish = "dist"
+
+[build.environment]
+NODE_VERSION = "18"
+
+[[edge_functions]]
+function = "dynamic-manifest"
+path = "/pwa-manifest/*"
+
+[[edge_functions]]
+function = "inject-manifest"
+path = "/*"
+
+[[redirects]]
+from = "/pwa-manifest/*"
+to = "/pwa-manifest/:splat"
+status = 200
+
+[[redirects]]
+from = "/*"
+to = "/index.html"
+status = 200
+
+[[headers]]
+for = "/sw.js"
+
+[headers.values]
+Cache-Control = "no-cache"
+Service-Worker-Allowed = "/"
+
+[[headers]]
+for = "/workbox-*.js"
+
+[headers.values]
+Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+for = "/pwa-manifest/*"
+
+[headers.values]
+Content-Type = "application/manifest+json"
+Cache-Control = "no-store, no-cache, must-revalidate"
